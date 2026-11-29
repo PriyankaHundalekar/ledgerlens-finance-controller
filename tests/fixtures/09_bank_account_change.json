@@ -1,0 +1,6 @@
+{
+  "name": "bank_account_change",
+  "expected_status": "REVIEW",
+  "expected_code": "BANK_ACCOUNT_MISMATCH",
+  "mutations": [{"record": "invoices", "set": {"bank_account": "SYNTH-BANK-ACCOUNT-CHANGED"}}]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "line_arithmetic_mismatch",
+  "expected_status": "REVIEW",
+  "expected_code": "TAXABLE_AMOUNT_MISMATCH",
+  "mutations": [{"record": "invoices", "set": {"taxable_amount": "9990.00", "tax_amount": "1798.20"}}]
+}

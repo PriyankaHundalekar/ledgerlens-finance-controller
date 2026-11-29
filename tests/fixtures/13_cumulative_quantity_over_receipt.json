@@ -1,0 +1,7 @@
+{
+  "name": "cumulative_quantity_over_receipt",
+  "expected_status": "REVIEW",
+  "expected_code": "CUMULATIVE_QTY_EXCEEDS_RECEIVED",
+  "mutations": [{"record": "invoices", "set": {"quantity": "6", "taxable_amount": "6000.00", "tax_amount": "1080.00"}}],
+  "append": {"invoices": [{"invoice_id": "INV-SYN-2", "invoice_line_id": "INV-LINE-2", "supplier_id": "SUP-SYN-1", "supplier_invoice_no": "SYN-INV-002", "invoice_date": "2026-11-21", "po_id": "PO-SYN-1001", "po_line_id": "LINE-1", "supplier_gstin": "SYNTH-SUPPLIER-GSTIN-A", "buyer_gstin": "SYNTH-BUYER-GSTIN-A", "bank_account": "SYNTH-BANK-ACCOUNT-001", "item_code": "SKU-SYN-1", "quantity": "6", "unit_price": "1000.00", "taxable_amount": "6000.00", "tax_rate": "18.00", "tax_amount": "1080.00", "currency": "INR", "description": "Synthetic second partial invoice"}]}
+}

@@ -1,0 +1,6 @@
+{
+  "name": "supplier_gstin_mismatch",
+  "expected_status": "REVIEW",
+  "expected_code": "SUPPLIER_GSTIN_MISMATCH",
+  "mutations": [{"record": "invoices", "set": {"supplier_gstin": "SYNTH-OTHER-GSTIN"}}]
+}

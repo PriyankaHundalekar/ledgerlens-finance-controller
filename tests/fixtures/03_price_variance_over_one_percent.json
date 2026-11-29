@@ -1,0 +1,6 @@
+{
+  "name": "price_variance_over_one_percent",
+  "expected_status": "REVIEW",
+  "expected_code": "PRICE_VARIANCE_OVER_TOLERANCE",
+  "mutations": [{"record": "invoices", "set": {"unit_price": "1020.00", "taxable_amount": "10200.00", "tax_amount": "1836.00"}}]
+}

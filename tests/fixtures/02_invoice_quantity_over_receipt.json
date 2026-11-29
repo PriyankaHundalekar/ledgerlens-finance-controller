@@ -1,0 +1,6 @@
+{
+  "name": "invoice_quantity_over_receipt",
+  "expected_status": "REVIEW",
+  "expected_code": "INVOICE_QTY_EXCEEDS_RECEIVED",
+  "mutations": [{"record": "invoices", "set": {"quantity": "11", "taxable_amount": "11000.00", "tax_amount": "1980.00"}}]
+}

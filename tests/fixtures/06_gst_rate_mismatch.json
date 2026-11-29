@@ -1,0 +1,6 @@
+{
+  "name": "gst_rate_mismatch",
+  "expected_status": "REVIEW",
+  "expected_code": "GST_RATE_MISMATCH",
+  "mutations": [{"record": "invoices", "set": {"tax_rate": "5.00", "tax_amount": "500.00"}}]
+}

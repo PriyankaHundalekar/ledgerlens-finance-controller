@@ -1,0 +1,6 @@
+{
+  "name": "duplicate_vendor_master_record",
+  "expected_status": "REVIEW",
+  "expected_code": "DUPLICATE_VENDOR_RECORD",
+  "append": {"vendors": [{"supplier_id": "SUP-SYN-1", "supplier_gstin": "SYNTH-SUPPLIER-GSTIN-A", "verified_bank_account": "SYNTH-BANK-ACCOUNT-001"}]}
+}

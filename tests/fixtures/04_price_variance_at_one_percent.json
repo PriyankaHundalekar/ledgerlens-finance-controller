@@ -1,0 +1,6 @@
+{
+  "name": "price_variance_at_one_percent",
+  "expected_status": "MATCH",
+  "expected_code": "NO_FINDINGS",
+  "mutations": [{"record": "invoices", "set": {"unit_price": "1010.00", "taxable_amount": "10100.00", "tax_amount": "1818.00"}}]
+}

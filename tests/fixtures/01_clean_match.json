@@ -1,0 +1,5 @@
+{
+  "name": "clean_match",
+  "expected_status": "MATCH",
+  "expected_code": "NO_FINDINGS"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "missing_purchase_order",
+  "expected_status": "REVIEW",
+  "expected_code": "PO_NOT_FOUND",
+  "mutations": [{"record": "invoices", "set": {"po_id": "PO-SYN-MISSING"}}]
+}
