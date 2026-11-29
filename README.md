@@ -1,4 +1,4 @@
-# Finance Controller: Three-Way Match
+# LedgerLens: Accounts Payable Reconciliation
 
 A review dashboard for matching supplier invoice lines against purchase orders and goods receipts. The deterministic engine highlights discrepancies and shows the facts behind each finding. It does not approve invoices or initiate payments.
 

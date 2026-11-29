@@ -17,7 +17,7 @@ from reconcile.report import build_exception_report_csv, review_value_by_currenc
 
 
 st.set_page_config(
-    page_title="LedgerLens | Finance Controller",
+    page_title="LedgerLens | AP Reconciliation",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -26,18 +26,27 @@ st.markdown("""
 <style>
     :root { --ink:#172b35; --muted:#64757b; --teal:#087f78; --line:#dfe8e6; --paper:#f5f8f6; }
     .stApp { background:var(--paper); color:var(--ink); }
-    .block-container { max-width:1380px; padding-top:4rem; padding-bottom:3rem; }
+    .block-container { max-width:1380px; padding-top:2.3rem; padding-bottom:3rem; }
     h1,h2,h3 { color:var(--ink); letter-spacing:-.035em; }
     h1 { font-size:2.45rem !important; }
     [data-testid="stSidebar"] { background:#edf3ef; border-right:1px solid var(--line); }
     [data-testid="stMetric"] { background:#fff; border:1px solid var(--line); border-radius:14px; padding:.85rem 1rem; }
     [data-testid="stMetricLabel"] { color:var(--muted); }
     .eyebrow { color:var(--teal); font-size:.73rem; font-weight:700; letter-spacing:.13em; text-transform:uppercase; }
+    .hero-panel { position:relative; overflow:hidden; margin:.25rem 0 1rem; padding:1.45rem 1.65rem 1.55rem; border:1px solid #d7e8e4; border-radius:20px; background:linear-gradient(125deg,#e8f7f3 0%,#f8fbff 62%,#eef1ff 100%); box-shadow:0 12px 32px rgba(23,43,53,.055); }
+    .hero-panel:after { content:""; position:absolute; width:230px; height:230px; right:-85px; top:-128px; border-radius:50%; background:rgba(8,127,120,.09); }
+    .hero-kicker { position:relative; z-index:1; display:inline-flex; align-items:center; gap:.5rem; color:var(--teal); font-size:.72rem; font-weight:750; letter-spacing:.14em; text-transform:uppercase; }
+    .hero-kicker span { width:8px; height:8px; border-radius:50%; background:#16a394; box-shadow:0 0 0 4px rgba(22,163,148,.13); }
+    .hero-panel h1 { position:relative; z-index:1; margin:.55rem 0 .35rem; color:#172b35; font-size:2.55rem !important; line-height:1.12; }
+    .hero-panel p { position:relative; z-index:1; max-width:780px; margin:0; color:#5d7177; font-size:1.05rem; line-height:1.65; }
     .subtle { color:var(--muted); }
     .notice { background:#fff9eb; border-left:3px solid #dfa943; padding:.8rem 1rem; border-radius:4px 11px 11px 4px; color:#64532f; font-size:.9rem; }
     .rulebox { background:#fff; border:1px solid var(--line); padding:1rem 1.15rem; border-radius:13px; color:var(--muted); }
     div[data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-    .stButton button,.stDownloadButton button { border-radius:9px; font-weight:600; }
+    .stButton button,.stDownloadButton button { border-radius:10px; font-weight:650; }
+    div[data-testid="stFormSubmitButton"] button { min-height:2.75rem; background:linear-gradient(100deg,#087f78,#0a9488); border:0; box-shadow:0 5px 14px rgba(8,127,120,.17); }
+    div[data-testid="stFormSubmitButton"] button:hover { background:linear-gradient(100deg,#066a65,#087f78); border:0; }
+    @media (max-width: 760px) { .hero-panel { padding:1.1rem 1.15rem; } .hero-panel h1 { font-size:1.9rem !important; } }
 </style>
 """, unsafe_allow_html=True)
 
@@ -99,7 +108,7 @@ def quantity_label(records: list[dict], key: tuple[str, str]) -> str:
 
 with st.sidebar:
     st.markdown('<div class="eyebrow">LedgerLens</div>', unsafe_allow_html=True)
-    st.markdown("### Finance Controller")
+    st.markdown("### AP Reconciliation")
     st.caption("A transparent review queue for supplier invoices.")
     st.divider()
     data_mode = st.radio("Workspace data", ["Synthetic demo", "Upload four CSVs"], index=0)
@@ -108,9 +117,13 @@ with st.sidebar:
     st.divider()
     st.caption("CSV uploads stay in memory for this app session. The deterministic matcher does not call an LLM.")
 
-st.markdown('<div class="eyebrow">Accounts payable | Review workspace</div>', unsafe_allow_html=True)
-st.title("Spot invoice exceptions faster.")
-st.markdown('<p class="subtle">Compare what was ordered, received, and invoiced, then review exceptions with their source facts.</p>', unsafe_allow_html=True)
+st.markdown('''
+<div class="hero-panel">
+  <div class="hero-kicker"><span></span> LedgerLens · Accounts payable</div>
+  <h1>Catch invoice mismatches before payment.</h1>
+  <p>Compare what was ordered, what arrived, and what was billed—then focus on the exceptions that need a human review.</p>
+</div>
+''', unsafe_allow_html=True)
 st.markdown('<div class="notice">This tool flags configured discrepancies for a finance reviewer. A "MATCH" is not payment approval, a fraud finding, or a GST compliance certificate. Use synthetic or approved data in this demo.</div>', unsafe_allow_html=True)
 st.write("")
 
