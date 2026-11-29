@@ -2,7 +2,7 @@
 
 These four files are fictional examples for trying the CSV upload workflow. They contain no real supplier, tax, invoice, or bank data.
 
-Upload all four files together in the app's **Upload four CSVs** mode:
+Select **Upload four CSVs** in the app, choose all four files, then click **Submit files and run reconciliation**:
 
 - `purchase_orders.csv`
 - `receipts.csv`

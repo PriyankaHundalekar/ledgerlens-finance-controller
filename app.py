@@ -104,34 +104,8 @@ with st.sidebar:
     data_mode = st.radio("Workspace data", ["Synthetic demo", "Upload four CSVs"], index=0)
     tolerance_value = st.number_input("Price tolerance (%)", min_value=0.0, max_value=20.0, value=1.0, step=0.1, format="%.1f")
     st.caption("A price variance exactly at the threshold is within tolerance.")
-    if data_mode == "Upload four CSVs":
-        st.markdown("**Upload matching records**")
-        uploads = {
-            name: st.file_uploader(label, type=["csv"], key=f"upload_{name}")
-            for name, label in [
-                ("purchase_orders", "Purchase order lines"),
-                ("receipts", "Goods receipt lines"),
-                ("invoices", "Supplier invoice lines"),
-                ("vendors", "Vendor master"),
-            ]
-        }
-    else:
-        uploads = {}
     st.divider()
     st.caption("CSV uploads stay in memory for this app session. The deterministic matcher does not call an LLM.")
-
-
-batch = None
-load_error = None
-if data_mode == "Synthetic demo":
-    batch = demo_batch()
-else:
-    if all(uploads.values()):
-        try:
-            batch = {name: read_csv_upload(uploads[name], name) for name in REQUIRED_HEADERS}
-        except ValueError as exc:
-            load_error = str(exc)
-
 
 st.markdown('<div class="eyebrow">Accounts payable | Review workspace</div>', unsafe_allow_html=True)
 st.title("Spot invoice exceptions faster.")
@@ -139,11 +113,54 @@ st.markdown('<p class="subtle">Compare what was ordered, received, and invoiced,
 st.markdown('<div class="notice">This tool flags configured discrepancies for a finance reviewer. A "MATCH" is not payment approval, a fraud finding, or a GST compliance certificate. Use synthetic or approved data in this demo.</div>', unsafe_allow_html=True)
 st.write("")
 
+uploads = {}
+run_requested = False
+if data_mode == "Upload four CSVs":
+    with st.container(border=True):
+        st.subheader("Upload your four CSV files")
+        st.caption("Choose purchase orders, receipts, invoices, and vendor records. Then click the button to run the check.")
+        with st.form("csv_upload_form"):
+            upload_columns = st.columns(2)
+            upload_fields = [
+                ("purchase_orders", "Purchase order lines"),
+                ("receipts", "Goods receipt lines"),
+                ("invoices", "Supplier invoice lines"),
+                ("vendors", "Vendor master"),
+            ]
+            uploads = {
+                name: upload_columns[index % 2].file_uploader(label, type=["csv"], key=f"upload_{name}")
+                for index, (name, label) in enumerate(upload_fields)
+            }
+            run_requested = st.form_submit_button(
+                "Submit files and run reconciliation",
+                type="primary",
+                width="stretch",
+            )
+
+if "uploaded_batch" not in st.session_state:
+    st.session_state["uploaded_batch"] = None
+
+batch = None
+load_error = None
+if data_mode == "Synthetic demo":
+    batch = demo_batch()
+elif run_requested and all(uploads.values()):
+    try:
+        batch = {name: read_csv_upload(uploads[name], name) for name in REQUIRED_HEADERS}
+        st.session_state["uploaded_batch"] = batch
+    except ValueError as exc:
+        load_error = str(exc)
+        st.session_state["uploaded_batch"] = None
+elif run_requested:
+    st.session_state["uploaded_batch"] = None
+else:
+    batch = st.session_state["uploaded_batch"]
+
 if load_error:
     st.error(load_error)
     st.stop()
 if batch is None:
-    st.info("Upload all four CSVs to start reconciliation, or switch to Synthetic demo.")
+    st.info("Choose all four CSV files above, then click **Submit files and run reconciliation**.")
     st.stop()
 if not batch["invoices"]:
     st.warning("No invoice rows were found in the selected data.")

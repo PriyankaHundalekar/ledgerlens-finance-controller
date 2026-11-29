@@ -9,3 +9,18 @@ def test_dashboard_renders_synthetic_batch_without_exception():
     assert not app.exception
     assert any("Spot invoice exceptions faster." in item.value for item in app.title)
     assert any(item.value == "4" for item in app.metric)
+
+
+def test_upload_mode_has_explicit_run_button_and_waits_for_submission():
+    app = AppTest.from_file(Path(__file__).parents[1] / "app.py").run(timeout=30)
+    app.radio[0].set_value("Upload four CSVs").run(timeout=30)
+
+    assert not app.exception
+    run_buttons = [button for button in app.button if button.label == "Submit files and run reconciliation"]
+    assert len(run_buttons) == 1
+    assert not run_buttons[0].disabled
+    assert not app.metric
+
+    run_buttons[0].click().run(timeout=30)
+    assert not app.exception
+    assert any("Choose all four CSV files" in item.value for item in app.info)
