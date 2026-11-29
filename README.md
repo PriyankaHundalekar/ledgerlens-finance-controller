@@ -43,6 +43,8 @@ For a ready-to-upload fictional example, use the four files in [`data/demo/`](da
 
 In the app, select **Upload four CSVs**, choose all four files, then click **Submit files and run reconciliation**. The results appear after submission.
 
+For finance review, the dashboard also totals invoice value awaiting review separately by currency and offers a downloadable exception report. The report includes finding codes and invoice references but excludes bank account values. The total is the full invoice line amount under review, not an estimated overpayment.
+
 ## Optional LLM tools
 
 The invoice text extractor and findings explainer are off until a person opts in. Set `OPENAI_API_KEY` and `OPENAI_MODEL` as environment variables or in a local `.streamlit/secrets.toml` file (ignored by Git). On Streamlit Community Cloud, add them in the app's Secrets settings. See [Streamlit secrets management](https://docs.streamlit.io/develop/concepts/connections/secrets-management). The app uses schema-constrained output for candidate extraction and sets Responses API storage to false. OpenAI documents default abuse-monitoring log retention of up to 30 days; read the [API data controls](https://developers.openai.com/api/docs/guides/your-data) before sending any non-synthetic data. The LLM never decides whether a line matches.

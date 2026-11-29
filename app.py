@@ -13,6 +13,7 @@ from reconcile.csvio import parse_csv_records
 from reconcile.engine import MatchResult, reconcile_batch
 from reconcile.explainer import explain_findings
 from reconcile.extractor import extract_invoice_fields
+from reconcile.report import build_exception_report_csv, review_value_by_currency
 
 
 st.set_page_config(
@@ -183,12 +184,31 @@ po_by_key = {
 matched = sum(result.status == "MATCH" for result in results)
 review = len(results) - matched
 high_risk = sum(any(item.severity == "high" for item in result.findings) for result in results)
+review_results = [result for result in results if result.status == "REVIEW"]
 
 metric_cols = st.columns(4)
 metric_cols[0].metric("Lines", f"{len(results)}", help="Invoice lines in this batch.")
 metric_cols[1].metric("Matched", f"{matched}", help="No configured rule exceptions were found.")
 metric_cols[2].metric("Review", f"{review}", help="At least one configured rule needs a person's attention.")
 metric_cols[3].metric("High risk", f"{high_risk}", help="Lines with at least one high-severity flag.")
+
+if review_results:
+    value_col, export_col = st.columns([2, 1])
+    with value_col:
+        st.subheader("Invoice value awaiting review")
+        st.caption("Full invoice line value (taxable amount + tax), grouped by currency. This is not an estimated overpayment.")
+        review_values = review_value_by_currency(batch["invoices"], results)
+        st.dataframe(pd.DataFrame(review_values), hide_index=True, width="stretch")
+    with export_col:
+        st.subheader("Review handoff")
+        st.caption("Export exception codes and invoice references. Bank account values are excluded.")
+        st.download_button(
+            "Download exception report (CSV)",
+            data=build_exception_report_csv(batch["invoices"], results),
+            file_name="ledgerlens_exception_report.csv",
+            mime="text/csv",
+            width="stretch",
+        )
 
 st.subheader("Batch overview")
 overview_rows = []
@@ -238,7 +258,6 @@ with st.expander("How matching works"):
 
 st.write("")
 st.subheader("Exception review")
-review_results = [result for result in results if result.status == "REVIEW"]
 if not review_results:
     st.success("No configured rule exceptions in this batch. Review source records before any payment decision.")
 else:
