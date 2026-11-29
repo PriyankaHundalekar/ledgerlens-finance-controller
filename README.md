@@ -6,6 +6,8 @@ A review dashboard for matching supplier invoice lines against purchase orders a
 
 Problem scope, architecture, and safety boundaries are documented in [PROBLEM_SPEC.md](PROBLEM_SPEC.md), [ARCHITECTURE.md](ARCHITECTURE.md), and [AGENTS.md](AGENTS.md). The earlier ClearCollect receivables prototype has been replaced by the reconciliation dashboard.
 
+**Live demo:** [Open LedgerLens](https://ledgerlens-finance-controller-mzagr6ol4lcredzau6fzpn.streamlit.app/)
+
 ## Safety
 
 - Use synthetic data in this repository and public demo.
