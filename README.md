@@ -39,6 +39,8 @@ Upload four UTF-8 CSV files with these headers:
 
 Use decimal strings for quantities, rates, and money; do not use currency symbols or thousands separators. The default price tolerance is 1.0% against PO unit price. Tax amount has INR 0.01 rounding tolerance. See `PROBLEM_SPEC.md` for exact logic.
 
+For a ready-to-upload fictional example, use the four files in [`data/demo/`](data/demo/README.md): [purchase orders](data/demo/purchase_orders.csv), [receipts](data/demo/receipts.csv), [invoices](data/demo/invoices.csv), and [vendors](data/demo/vendors.csv). They produce one match and three review cases.
+
 ## Optional LLM tools
 
 The invoice text extractor and findings explainer are off until a person opts in. Set `OPENAI_API_KEY` and `OPENAI_MODEL` as environment variables or in a local `.streamlit/secrets.toml` file (ignored by Git). On Streamlit Community Cloud, add them in the app's Secrets settings. See [Streamlit secrets management](https://docs.streamlit.io/develop/concepts/connections/secrets-management). The app uses schema-constrained output for candidate extraction and sets Responses API storage to false. OpenAI documents default abuse-monitoring log retention of up to 30 days; read the [API data controls](https://developers.openai.com/api/docs/guides/your-data) before sending any non-synthetic data. The LLM never decides whether a line matches.

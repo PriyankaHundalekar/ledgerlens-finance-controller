@@ -39,6 +39,7 @@ Record only work that actually happened. Capture the exact model and reasoning e
 | _No screenshots, session exports, or `/review` receipts captured yet_ | | | |
 | Live app URL supplied by user: [LedgerLens](https://ledgerlens-finance-controller-mzagr6ol4lcredzau6fzpn.streamlit.app/) | 2026-11-29 | Deployed app entry point | HTTP request reached Streamlit's redirect flow; browser rendering is not independently confirmed here. |
 | [GitHub Actions run](https://github.com/PriyankaHundalekar/ledgerlens-finance-controller/actions/runs/46271848912) | 2026-11-29 | CI on commit `77e45a2` | Completed successfully; subsequent documentation-only push also passed. |
+| `data/demo/` synthetic CSV set | 2026-11-29 | Four upload-ready PO, receipt, invoice, and vendor files | Fictional identifiers and values; expected outcome is one match and three review cases. |
 
 ## Session entry template
 

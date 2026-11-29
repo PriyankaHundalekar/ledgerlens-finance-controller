@@ -1,0 +1,5 @@
+receipt_id,po_id,po_line_id,received_qty
+GRN-SYN-801,PO-SYN-410,10,8
+GRN-SYN-802,PO-SYN-411,20,20
+GRN-SYN-803,PO-SYN-412,30,100
+GRN-SYN-804,PO-SYN-413,40,12
