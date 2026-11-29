@@ -16,6 +16,14 @@ def test_dashboard_renders_synthetic_batch_without_exception():
     )
 
 
+def test_dashboard_does_not_show_optional_ai_features():
+    app = AppTest.from_file(Path(__file__).parents[1] / "app.py").run(timeout=30)
+
+    visible_expanders = [item.label for item in app.expander]
+    assert "Ask AI to explain these rule codes" not in visible_expanders
+    assert "Optional invoice extractor" not in visible_expanders
+
+
 def test_upload_mode_has_explicit_run_button_and_waits_for_submission():
     app = AppTest.from_file(Path(__file__).parents[1] / "app.py").run(timeout=30)
     app.radio[0].set_value("Upload four CSVs").run(timeout=30)
