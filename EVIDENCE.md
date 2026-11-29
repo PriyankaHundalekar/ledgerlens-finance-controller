@@ -33,6 +33,8 @@ Record only work that actually happened. Capture the exact model and reasoning e
 - Also ran `venv\\Scripts\\python.exe -m reconcile.batch_check`: `Synthetic reconciliation OK: 4 lines; 1 match; 3 need review.`
 - Both commands were run locally during release preparation.
 - The OpenAI adapter is tested with fake clients and has not been exercised against a live API or model.
+- 2026-11-30: Added a provider adapter for local Ollama using its OpenAI-compatible Chat Completions structured-output interface. Added fake-client tests for extraction, explanation privacy, and local endpoint setup. The focused pre-implementation test run failed during collection because `reconcile.llm` did not yet exist; after implementation, the focused suite passed. The full suite then passed: `venv\Scripts\python.exe -m pytest` — **40 passed in 8.42s**. No Ollama service/model was installed or called during verification.
+- Ollama setup guidance and provider-specific consent disclosures are in `README.md` and `app.py`. Ollama is local to the machine running Streamlit; the public Streamlit deployment cannot use a visitor's local Ollama server. The hosted app remains on its configured provider and needs its own server/model configuration to enable hosted AI.
 
 ## Verification artifacts
 

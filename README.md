@@ -47,7 +47,19 @@ For finance review, the dashboard also totals invoice value awaiting review sepa
 
 ## Optional LLM tools
 
-The invoice text extractor and findings explainer are off until a person opts in. Set `OPENAI_API_KEY` and `OPENAI_MODEL` as environment variables or in a local `.streamlit/secrets.toml` file (ignored by Git). On Streamlit Community Cloud, add them in the app's Secrets settings. See [Streamlit secrets management](https://docs.streamlit.io/develop/concepts/connections/secrets-management). The app uses schema-constrained output for candidate extraction and sets Responses API storage to false. OpenAI documents default abuse-monitoring log retention of up to 30 days; read the [API data controls](https://developers.openai.com/api/docs/guides/your-data) before sending any non-synthetic data. The LLM never decides whether a line matches.
+The invoice text extractor and findings explainer are off until a person opts in. The LLM never decides whether a line matches.
+
+**Use Ollama locally without an API key:** install and start [Ollama](https://ollama.com/download), then download a model that supports structured output (for example, `ollama pull qwen3:8b`). Create `.streamlit/secrets.toml` in your local project (this file is ignored by Git) with:
+
+```toml
+LLM_PROVIDER = "ollama"
+OLLAMA_BASE_URL = "http://localhost:11434/v1"
+OLLAMA_MODEL = "qwen3:8b"
+```
+
+Restart the app using `python -m streamlit run app.py`. On first use, open one of the optional AI sections and explicitly opt in. Model speed depends on your computer. Ollama runs on your computer; a public Streamlit server cannot connect to the Ollama service on your laptop through `localhost`. The live demo therefore does not get local AI from your setup.
+
+**Use OpenAI instead:** configure `OPENAI_API_KEY` and `OPENAI_MODEL` in the environment or local `.streamlit/secrets.toml`. On Streamlit Community Cloud, add secrets in the app settings; a key added there is used by the hosted app and may incur usage charges. Never commit or share secrets. See [Streamlit secrets management](https://docs.streamlit.io/develop/concepts/connections/secrets-management). The OpenAI adapter requests Responses API storage off; OpenAI documents default abuse-monitoring log retention of up to 30 days. Read the [API data controls](https://developers.openai.com/api/docs/guides/your-data) before sending any non-synthetic data.
 
 ## Verification
 

@@ -3,17 +3,21 @@
 from __future__ import annotations
 
 import json
-import os
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .llm import (
+    ModelConfigurationError,
+    get_llm_client,
+    get_llm_model,
+    get_llm_provider,
+    get_setting,
+    parse_structured_response,
+)
+
 
 class ConsentRequiredError(PermissionError):
-    pass
-
-
-class ModelConfigurationError(RuntimeError):
     pass
 
 
@@ -55,18 +59,6 @@ Do not invent missing values: use null. Return candidate values exactly as print
 The deterministic reconciliation engine, not you, performs all financial checks."""
 
 
-def get_setting(name: str) -> str:
-    value = os.getenv(name, "").strip()
-    if value:
-        return value
-    try:
-        import streamlit as st
-
-        return str(st.secrets.get(name, "")).strip()
-    except Exception:
-        return ""
-
-
 def extract_invoice_fields(
     document_text: str,
     *,
@@ -76,9 +68,9 @@ def extract_invoice_fields(
 ) -> dict[str, Any]:
     """Extract candidate invoice fields after the user explicitly confirms a send.
 
-    Uses the OpenAI Responses API Structured Outputs helper. A caller must still
+    Uses the selected provider's structured-output endpoint. A caller must still
     validate every extracted field and run the deterministic reconciliation.
-    The function never logs document text and requests ``store=False``.
+    Document text is not logged by this function.
     """
     if not confirmed_external_processing:
         raise ConsentRequiredError("Explicit external-processing confirmation is required.")
@@ -87,31 +79,21 @@ def extract_invoice_fields(
     if len(document_text) > 40000:
         raise ValueError("Invoice text exceeds the 40,000-character demo limit.")
 
-    chosen_model = model or get_setting("OPENAI_MODEL")
-    if not chosen_model:
-        raise ModelConfigurationError("Set OPENAI_MODEL before using invoice extraction.")
+    provider = get_llm_provider()
+    chosen_model = get_llm_model(provider, model)
     if client is None:
-        try:
-            from openai import OpenAI
-        except ImportError as exc:
-            raise ModelConfigurationError("Install the optional OpenAI SDK to use extraction.") from exc
-        api_key = get_setting("OPENAI_API_KEY")
-        if not api_key:
-            raise ModelConfigurationError("Configure OPENAI_API_KEY in the environment or Streamlit secrets.")
-        client = OpenAI(api_key=api_key)
+        client = get_llm_client(provider)
 
-    response = client.responses.parse(
+    parsed = parse_structured_response(
+        client=client,
+        provider=provider,
         model=chosen_model,
-        input=[
-            {"role": "system", "content": SYSTEM_INSTRUCTIONS},
-            {"role": "user", "content": json.dumps(
-                {"untrusted_invoice_document_text": document_text}, ensure_ascii=False
-            )},
-        ],
-        text_format=InvoiceExtraction,
-        store=False,
+        schema=InvoiceExtraction,
+        system_prompt=SYSTEM_INSTRUCTIONS,
+        user_prompt=json.dumps(
+            {"untrusted_invoice_document_text": document_text}, ensure_ascii=False
+        ),
     )
-    parsed = getattr(response, "output_parsed", None)
     if parsed is None:
         raise ModelOutputError("The model returned no complete structured extraction.")
     if isinstance(parsed, InvoiceExtraction):

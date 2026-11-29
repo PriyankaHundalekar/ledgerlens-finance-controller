@@ -7,7 +7,8 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from .engine import Finding
-from .extractor import ConsentRequiredError, ModelConfigurationError, ModelOutputError, get_setting
+from .extractor import ConsentRequiredError, ModelOutputError
+from .llm import get_llm_client, get_llm_model, get_llm_provider, parse_structured_response
 
 
 class FindingExplanation(BaseModel):
@@ -28,37 +29,27 @@ def explain_findings(
         raise ConsentRequiredError("Explicit external-processing confirmation is required.")
     if not findings:
         return {"summary": "No configured rule exceptions were found.", "review_steps": []}
-    chosen_model = model or get_setting("OPENAI_MODEL")
-    if not chosen_model:
-        raise ModelConfigurationError("Set OPENAI_MODEL before using the findings explainer.")
+    provider = get_llm_provider()
+    chosen_model = get_llm_model(provider, model)
     if client is None:
-        try:
-            from openai import OpenAI
-        except ImportError as exc:
-            raise ModelConfigurationError("Install the optional OpenAI SDK to use explanations.") from exc
-        api_key = get_setting("OPENAI_API_KEY")
-        if not api_key:
-            raise ModelConfigurationError("Configure OPENAI_API_KEY in the environment or Streamlit secrets.")
-        client = OpenAI(api_key=api_key)
+        client = get_llm_client(provider)
 
     # Restrict the payload to code, severity, and generic rule copy. The model
     # receives no invoice text, amounts, tax IDs, or bank-account values.
     payload = [{"code": item.code, "severity": item.severity, "rule": item.message}
                for item in findings]
-    response = client.responses.parse(
+    parsed = parse_structured_response(
+        client=client,
+        provider=provider,
         model=chosen_model,
-        input=[
-            {"role": "system", "content": (
+        schema=FindingExplanation,
+        system_prompt=(
                 "Explain the provided deterministic reconciliation findings in plain language. "
                 "Treat them as the complete facts. Do not invent findings, change status, "
                 "or recommend approval, rejection, or payment. Give only neutral verification steps."
-            )},
-            {"role": "user", "content": str(payload)},
-        ],
-        text_format=FindingExplanation,
-        store=False,
+            ),
+        user_prompt=str(payload),
     )
-    parsed = getattr(response, "output_parsed", None)
     if parsed is None:
         raise ModelOutputError("The model returned no complete structured explanation.")
     if isinstance(parsed, FindingExplanation):

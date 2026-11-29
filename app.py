@@ -14,6 +14,7 @@ from reconcile.engine import MatchResult, reconcile_batch
 from reconcile.explainer import explain_findings
 from reconcile.extractor import extract_invoice_fields
 from reconcile.report import build_exception_report_csv, review_value_by_currency
+from reconcile.llm import get_setting
 
 
 st.set_page_config(
@@ -291,9 +292,13 @@ else:
 
     st.caption("The deterministic rule findings above are authoritative for this tool. An LLM explanation is optional display copy only.")
     with st.expander("Ask AI to explain these rule codes"):
-        st.warning("This sends generic finding codes and rule messages to OpenAI. Do not use confidential data unless your organization has approved this processing.")
-        st.markdown("OpenAI API content may appear in abuse-monitoring logs retained for up to 30 days by default. [Data controls](https://developers.openai.com/api/docs/guides/your-data).")
-        explain_consent = st.checkbox("I approve sending these generic findings to the configured OpenAI API.", key="explain_consent")
+        llm_provider = get_setting("LLM_PROVIDER").casefold() or "openai"
+        if llm_provider == "ollama":
+            st.warning("This sends generic finding codes and rule messages to the configured Ollama server. Confirm that server is under your control before opting in.")
+        else:
+            st.warning("This sends generic finding codes and rule messages to the configured OpenAI API. Do not use confidential data unless your organization has approved this processing.")
+            st.markdown("OpenAI API content may appear in abuse-monitoring logs retained for up to 30 days by default. [Data controls](https://developers.openai.com/api/docs/guides/your-data).")
+        explain_consent = st.checkbox("I approve sending these generic findings to the configured model.", key="explain_consent")
         if st.button("Generate explanation", disabled=not explain_consent, key="explain_button"):
             try:
                 explanation = explain_findings(
@@ -313,8 +318,13 @@ st.caption(f"Showing {len(results)} invoice line(s) from {'synthetic examples' i
 with st.expander("Optional invoice extractor", expanded=False):
     st.subheader("Extract candidate fields from invoice text")
     st.write("The model returns candidate fields for review. It does not decide whether an invoice matches.")
-    st.warning("The document text will be sent to the configured OpenAI API only after you opt in. API content may appear in abuse-monitoring logs for up to 30 days by default. Do not send confidential data unless approved.")
-    st.markdown("[OpenAI API data controls](https://developers.openai.com/api/docs/guides/your-data) · Structured extraction uses a schema-constrained response, followed by deterministic validation.")
+    llm_provider = get_setting("LLM_PROVIDER").casefold() or "openai"
+    if llm_provider == "ollama":
+        st.warning("The invoice text will be sent to the configured Ollama server only after you opt in. Check that the server is local or otherwise approved; do not use confidential data without approval.")
+        st.markdown("Structured extraction uses a schema-constrained response, followed by deterministic validation.")
+    else:
+        st.warning("The document text will be sent to the configured OpenAI API only after you opt in. API content may appear in abuse-monitoring logs for up to 30 days by default. Do not send confidential data unless approved.")
+        st.markdown("[OpenAI API data controls](https://developers.openai.com/api/docs/guides/your-data) · Structured extraction uses a schema-constrained response, followed by deterministic validation.")
     sample_text = (
         "SYNTHETIC SAMPLE INVOICE\nSupplier: Supplier Orchid (synthetic)\n"
         "Invoice: ORC-905\nDate: 2026-11-29\nPO: PO-SYN-410\n"
@@ -323,7 +333,7 @@ with st.expander("Optional invoice extractor", expanded=False):
         "All identifiers and values on this page are fictional."
     )
     invoice_text = st.text_area("Invoice text (synthetic sample prefilled)", value=sample_text, height=230)
-    extract_consent = st.checkbox("I approve sending this text to the configured OpenAI API for field extraction.", key="extract_consent")
+    extract_consent = st.checkbox("I approve sending this text to the configured model for field extraction.", key="extract_consent")
     if st.button("Extract candidate fields", disabled=not extract_consent, key="extract_button"):
         try:
             st.session_state["extraction_preview"] = extract_invoice_fields(
