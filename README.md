@@ -1,0 +1,50 @@
+# Finance Controller: Three-Way Match
+
+A review dashboard for matching supplier invoice lines against purchase orders and goods receipts. The deterministic engine highlights discrepancies and shows the facts behind each finding. It does not approve invoices or initiate payments.
+
+## Status
+
+Problem scope, architecture, and safety boundaries are documented in [PROBLEM_SPEC.md](PROBLEM_SPEC.md), [ARCHITECTURE.md](ARCHITECTURE.md), and [AGENTS.md](AGENTS.md). The earlier ClearCollect receivables prototype has been replaced by the reconciliation dashboard.
+
+## Safety
+
+- Use synthetic data in this repository and public demo.
+- A clean match is not payment authorization or a legal/tax conclusion.
+- Duplicate invoices and bank-account changes are risk indicators, not proof of fraud.
+- LLM extraction/explanation is optional and must never determine match status.
+- No automatic payments, vendor-bank updates, or supplier contact.
+
+## Run locally
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt
+python -m pytest
+python -m streamlit run app.py
+```
+
+The `Synthetic demo` workspace runs without an API key. The core matcher is offline and deterministic.
+
+## CSV inputs
+
+Upload four UTF-8 CSV files with these headers:
+
+- **Purchase orders:** `po_id`, `po_line_id`, `supplier_id`, `supplier_gstin`, `buyer_gstin`, `item_code`, `ordered_qty`, `unit_price`, `tax_rate`, `currency`.
+- **Goods receipts:** `receipt_id`, `po_id`, `po_line_id`, `received_qty`.
+- **Invoices:** `invoice_id`, `invoice_line_id`, `supplier_id`, `supplier_invoice_no`, `po_id`, `po_line_id`, `supplier_gstin`, `buyer_gstin`, `bank_account`, `item_code`, `quantity`, `unit_price`, `taxable_amount`, `tax_rate`, `tax_amount`, `currency`. `invoice_date` and `description` are optional for matching.
+- **Vendor master:** `supplier_id`, `supplier_gstin`, `verified_bank_account`.
+
+Use decimal strings for quantities, rates, and money; do not use currency symbols or thousands separators. The default price tolerance is 1.0% against PO unit price. Tax amount has INR 0.01 rounding tolerance. See `PROBLEM_SPEC.md` for exact logic.
+
+## Optional LLM tools
+
+The invoice text extractor and findings explainer are off until a person opts in. Set `OPENAI_API_KEY` and `OPENAI_MODEL` as environment variables or in a local `.streamlit/secrets.toml` file (ignored by Git). On Streamlit Community Cloud, add them in the app's Secrets settings. See [Streamlit secrets management](https://docs.streamlit.io/develop/concepts/connections/secrets-management). The app uses schema-constrained output for candidate extraction and sets Responses API storage to false. OpenAI documents default abuse-monitoring log retention of up to 30 days; read the [API data controls](https://developers.openai.com/api/docs/guides/your-data) before sending any non-synthetic data. The LLM never decides whether a line matches.
+
+## Verification
+
+Run `python -m pytest`. The test suite uses synthetic fixtures only. GitHub Actions runs it on pushes and pull requests. A separate scheduled job runs the synthetic batch check daily at 02:17 UTC (07:47 India time), on the repository's default branch. See `EVIDENCE.md` for actual test output, review artifacts, and the Codex lifecycle log; planned work is marked separately from completed work.
+
+## Deployment
+
+After the app and verification are complete, deploy the public GitHub repository on [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), choosing `app.py` as the entrypoint. Do not add private data or secrets to the repository.
